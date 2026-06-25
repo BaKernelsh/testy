@@ -1,0 +1,34 @@
+uruchomić repliki:
+mongod --shardsvr --replSet shard-a --dbpath C:\mongoinstall\s1\node1 --port 30000 --bind_ip 192.168.56.1 --logpath C:\mongoinstall\s1\node1\a1.log
+na masterze:
+rs.initiate()
+rs.add("ip:port") //slave'y
+
+
+configSet:
+mongod --configsvr --replSet configSet --dbpath D:\Shardy\config --bind_ip 192.123.1.123 --port 27019 --logpath D:\Shardy\config\config.log
+rs.initiate()
+
+
+mongos:
+mongos --configdb configSet/127.0.0.1:27019,192.168.1.23:20679 --logpath D:\Shardy\mongos.log --bind_ip 192.168.1.123 --port 30002
+
+sh.addShard("shardA/192.168.56.1:12345,192.168.56.1:12345") //nazwa shardu/adresy replik danego shardu
+
+use normal
+load("sciezka do create_database.js")
+
+stworzyć użytkownika dla aplikacji
+
+
+mongosh --host 192.168.1.123 --port 12345
+
+
+ładowanie danych:
+chmod +x import_data.sh
+./import_data.sh 129.168.1.123 12345 //adres mongos
+
+
+java -jar WorkloadGenerationWorker-1.0-SNAPSHOT.jar "dbConn mongodb://gen:gen123@127.0.0.1:30002/?authSource=normal" "dbName normal" "port 8090"
+
+java -jar WorkloadManager-1.0-SNAPSHOT.jar "C:\Users\User\Desktop\Informatyka\Magister Semestr III\praca\ManagerCli\WorkloadManager\workload.json" "C:\Users\User\Desktop\Informatyka\Magister Semestr III\praca\ManagerCli\WorkloadManager\ass.json"
